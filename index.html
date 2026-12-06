@@ -87,13 +87,13 @@
             justify-items: center;
         }
 
-        /* --- استایل کارت سه بعدی (اصلاح شده) --- */
+        /* --- استایل کارت سه بعدی --- */
         .container {
             position: relative;
             width: 100%;
             max-width: 360px;
             height: 420px;
-            perspective: 1000px; /* برای افکت سه بعدی */
+            perspective: 1000px;
         }
 
         .card-3d {
@@ -165,7 +165,7 @@
 
         @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 
-        /* افکت نرم برای دسکتاپ (هاور) و موبایل (لمس) */
+        /* افکت نرم */
         .container:hover .card-3d,
         .container:active .card-3d {
             transform: rotateX(5deg) rotateY(-5deg) translateY(-10px);
@@ -199,6 +199,7 @@
             padding: 40px;
             margin-top: 60px;
             border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden; /* برای جلوگیری از بیرون زدن در دسکتاپ */
         }
 
         .visual-box {
@@ -210,14 +211,19 @@
         
         .visual-box h3 { color: var(--accent-cyan); margin-bottom: 30px; font-size: 1.3rem; text-align: center;}
 
+        /* باکس اسکرول برای موبایل */
+        .scroll-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
         /* شبیه سازی جداول */
         .db-tables {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 20px;
-            flex-wrap: wrap;
-            width: 100%;
         }
 
         .db-table {
@@ -256,7 +262,6 @@
             display: flex;
             align-items: center;
             gap: 15px;
-            flex-wrap: wrap;
             justify-content: center;
         }
         
@@ -333,25 +338,49 @@
         footer .links a:hover { color: var(--accent-cyan); background: rgba(6, 182, 212, 0.1); }
         footer .author { color: var(--text-main); font-weight: bold; font-size: 1.1rem; letter-spacing: 1px; }
 
-        /* --- ریسپانسیو موبایل (اصلاح نمودارها) --- */
+        /* --- ریسپانسیو موبایل --- */
         @media (max-width: 768px) {
             header h1 { font-size: 1.6rem; }
-            .section-title { font-size: 1.5rem; }
-            .container { max-width: 100%; height: 380px; }
-            .visuals-section { padding: 20px; }
+            .section-title { font-size: 1.3rem; }
             
-            /* چیدمان عمودی برای جداول در موبایل */
-            .db-tables { flex-direction: column; }
-            .db-arrow { transform: rotate(90deg); margin: 10px 0; }
-            .db-table { width: 100%; max-width: 250px; }
+            /* کارت ها دو به دو در موبایل */
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .container { 
+                height: 300px; /* ارتفاع کمتر برای جا شدن در دو ستون */
+            }
+            .card-3d { border-radius: 15px; }
+            .card-content { padding: 10px 5px; }
+            .card-icon { font-size: 2rem; margin-bottom: 10px; }
+            .title { font-size: 1rem; top: 15px; }
+            .subtitle { font-size: 0.75rem; line-height: 1.6; }
+            #prompt { font-size: 0.8rem; }
             
-            /* چیدمان عمودی برای نمودار ER در موبایل */
-            .er-diagram { flex-direction: column; }
-            .er-relation { transform: rotate(0deg); margin: 15px 0; width: 140px; height: 50px; border-radius: 25px; }
-            .er-relation span { transform: rotate(0deg); }
-            .er-line { width: 2px; height: 20px; }
+            /* تنظیمات جدول ها در موبایل (اسکرول افقی) */
+            .visuals-section { padding: 15px; }
+            .scroll-wrapper {
+                overflow-x: auto; /* اسکرول افقی */
+                justify-content: flex-start; /* شروع از راست */
+                padding-bottom: 15px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .db-tables, .er-diagram {
+                min-width: max-content; /* جلوگیری از فشرده شدن */
+                padding: 0 10px;
+            }
+            .db-table { min-width: 110px; }
+            .db-table-header { padding: 5px; font-size: 0.8rem; }
+            .db-table-row { font-size: 0.7rem; padding: 5px; }
+            .db-arrow { transform: rotate(0deg); margin: 0 5px; font-size: 1.2rem; }
             
-            .quiz-section { padding: 25px 20px; }
+            .er-relation { transform: rotate(45deg); margin: 0 10px; width: 70px; height: 70px; }
+            .er-relation span { transform: rotate(-45deg); font-size: 0.7rem; }
+            .er-line { width: 15px; }
+            .er-entity { padding: 10px; font-size: 0.8rem; }
+            
+            .quiz-section { padding: 20px 15px; }
         }
     </style>
 </head>
@@ -400,46 +429,46 @@
                 </div>
             </div>
             
-            <!-- کارت ۴ -->
+            <!-- کارت ۴ (متن اصلاح شده) -->
             <div class="container">
                 <div class="card-3d">
                     <div class="card-content">
                         <div class="card-icon">1️⃣</div><p id="prompt">کلیک کنید</p>
-                        <div class="title">ارتباط یک‌به‌یک (1:1)</div>
-                        <div class="subtitle">هر مدرسه فقط یک مدیر دارد.<br>پیاده‌سازی: <span class="highlight-green">ادغام دو جدول</span> در هم.</div>
+                        <div class="title">ارتباط 1:1</div>
+                        <div class="subtitle">مثل مدرسه و مدیر.<br>پیاده‌سازی: چون یک‌به‌یک است، اطلاعات هر دو را در <span class="highlight-green">یک جدول</span> ادغام می‌کنیم.</div>
                     </div>
                 </div>
             </div>
             
-            <!-- کارت ۵ -->
+            <!-- کارت ۵ (متن اصلاح شده) -->
             <div class="container">
                 <div class="card-3d">
                     <div class="card-content">
                         <div class="card-icon">🔗</div><p id="prompt">کلیک کنید</p>
-                        <div class="title">ارتباط یک‌به‌چند (1:N)</div>
-                        <div class="subtitle">یک مدرسه چند معلم دارد.<br>پیاده‌سازی: افزودن <span class="highlight-green">کلید خارجی</span> به جدول سمت N.</div>
+                        <div class="title">ارتباط 1:N</div>
+                        <div class="subtitle">مثل مدرسه و معلم‌ها.<br>پیاده‌سازی: در جدول معلم‌ها یک ستون به نام <span class="highlight-green">کد مدرسه (کلید خارجی)</span> اضافه می‌کنیم.</div>
                     </div>
                 </div>
             </div>
             
-            <!-- کارت ۶ -->
+            <!-- کارت ۶ (متن اصلاح شده) -->
             <div class="container">
                 <div class="card-3d">
                     <div class="card-content">
                         <div class="card-icon">🕸️</div><p id="prompt">کلیک کنید</p>
-                        <div class="title">ارتباط چند‌به‌چند (N:N)</div>
-                        <div class="subtitle">دانش‌آموز و درس.<br>پیاده‌سازی: ساخت یک <span class="highlight-green">جدول جدید واسط</span> شامل کلیدهای دو طرف.</div>
+                        <div class="title">ارتباط N:N</div>
+                        <div class="subtitle">مثل دانش‌آموز و درس.<br>پیاده‌سازی: یک <span class="highlight-green">جدول سوم (مثل ثبت‌نام)</span> می‌سازیم که کد دانش‌آموز و کد درس را به هم وصل کند.</div>
                     </div>
                 </div>
             </div>
             
-            <!-- کارت ۷ -->
+            <!-- کارت ۷ (متن اصلاح شده) -->
             <div class="container">
                 <div class="card-3d">
                     <div class="card-content">
                         <div class="card-icon">⚙️</div><p id="prompt">کلیک کنید</p>
                         <div class="title">تاثیر بر دیتابیس</div>
-                        <div class="subtitle">ماهیت ارتباط تعیین می‌کند که کلید خارجی کجا قرار گیرد یا آیا نیاز به ساخت جدول جدید داریم یا خیر.</div>
+                        <div class="subtitle">نوع ارتباط تعیین می‌کند که آیا باید جدول‌ها را ادغام کنیم، ستون جدید (کلید خارجی) اضافه کنیم، یا جدول جدید بسازیم.</div>
                     </div>
                 </div>
             </div>
@@ -449,7 +478,7 @@
                 <div class="card-3d">
                     <div class="card-content">
                         <div class="card-icon">🧹</div><p id="prompt">کلیک کنید</p>
-                        <div class="title">نرمال‌سازی (Normalization)</div>
+                        <div class="title">نرمال‌سازی</div>
                         <div class="subtitle">فرآیند سازماندهی داده‌ها برای <span class="highlight-purple">کاهش تکرار</span> و جلوگیری از خطاهای آپدیت (مثل تکرار اطلاعات معلم در جدول درس).</div>
                     </div>
                 </div>
@@ -473,26 +502,27 @@
             
             <!-- مدل ارتباط N:N -->
             <div class="visual-box">
-                <h3>پیاده‌سازی ارتباط چند‌به‌چند (N:N) در دیتابیس</h3>
-                <div class="db-tables">
-                    <div class="db-table">
-                        <div class="db-table-header">دانش‌آموز (Student)</div>
-                        <div class="db-table-row pk">id (کلید اصلی)</div>
-                        <div class="db-table-row">name</div>
-                        <div class="db-table-row">family</div>
-                    </div>
-                    <div class="db-arrow">⬅️</div>
-                    <div class="db-table bridge-table">
-                        <div class="db-table-header">ثبت‌نام (Enrollment)</div>
-                        <div class="db-table-row fk">student_id (کلید خارجی)</div>
-                        <div class="db-table-row fk">course_id (کلید خارجی)</div>
-                    </div>
-                    <div class="db-arrow">➡️</div>
-                    <div class="db-table">
-                        <div class="db-table-header">درس (Course)</div>
-                        <div class="db-table-row pk">id (کلید اصلی)</div>
-                        <div class="db-table-row">title</div>
-                        <div class="db-table-row">units</div>
+                <h3>پیاده‌سازی ارتباط چند‌به‌چند (N:N)</h3>
+                <!-- باکس اسکرول برای موبایل -->
+                <div class="scroll-wrapper">
+                    <div class="db-tables">
+                        <div class="db-table">
+                            <div class="db-table-header">دانش‌آموز</div>
+                            <div class="db-table-row pk">id (کلید اصلی)</div>
+                            <div class="db-table-row">name</div>
+                        </div>
+                        <div class="db-arrow">⬅️</div>
+                        <div class="db-table bridge-table">
+                            <div class="db-table-header">ثبت‌نام</div>
+                            <div class="db-table-row fk">student_id (کلید خارجی)</div>
+                            <div class="db-table-row fk">course_id (کلید خارجی)</div>
+                        </div>
+                        <div class="db-arrow">➡️</div>
+                        <div class="db-table">
+                            <div class="db-table-header">درس</div>
+                            <div class="db-table-row pk">id (کلید اصلی)</div>
+                            <div class="db-table-row">title</div>
+                        </div>
                     </div>
                 </div>
                 <p style="margin-top: 20px; color: var(--text-muted); font-size: 0.95rem; text-align: center;">
@@ -502,13 +532,16 @@
 
             <!-- نمودار ER -->
             <div class="visual-box" style="margin-bottom: 0;">
-                <h3>نمایش نمادین نمودار ER (موجودیت - ارتباط)</h3>
-                <div class="er-diagram">
-                    <div class="er-entity">دانش‌آموز</div>
-                    <div class="er-line"></div>
-                    <div class="er-relation"><span>انتخاب واحد</span></div>
-                    <div class="er-line"></div>
-                    <div class="er-entity">درس</div>
+                <h3>نمایش نمادین نمودار ER</h3>
+                <!-- باکس اسکرول برای موبایل -->
+                <div class="scroll-wrapper">
+                    <div class="er-diagram">
+                        <div class="er-entity">دانش‌آموز</div>
+                        <div class="er-line"></div>
+                        <div class="er-relation"><span>انتخاب واحد</span></div>
+                        <div class="er-line"></div>
+                        <div class="er-entity">درس</div>
+                    </div>
                 </div>
             </div>
         </div>
