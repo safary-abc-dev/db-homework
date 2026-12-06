@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مفاهیم پایگاه داده و مدل رابطه‌ای | ابوالفضل صفری</title>
+    <!-- فونت وزیرمتن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-main: #0a0f1d;
+            --card-bg-1: #1e293b;
+            --card-bg-2: #0f172a;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at top left, #1e1b4b 0%, transparent 50%),
+                              radial-gradient(circle at bottom right, #172554 0%, transparent 50%);
+            color: var(--text-main);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* --- هدر --- */
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            background: rgba(10, 15, 29, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        header p { font-size: 1.1rem; color: var(--text-muted); }
+
+        /* --- بدنه اصلی --- */
+        main {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 60px 0 40px;
+            color: #f1f5f9;
+            text-shadow: 0 0 10px rgba(255,255,255,0.1);
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-cyan);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        /* --- گرید کارت‌ها --- */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+            justify-items: center;
+        }
+
+        /* --- استایل کارت سه بعدی --- */
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            height: 420px;
+            transition: 200ms;
+        }
+
+        .card-3d {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 24px;
+            transition: 700ms;
+            background: linear-gradient(145deg, var(--card-bg-1), var(--card-bg-2));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card-icon { font-size: 3rem; margin-bottom: 20px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); }
+
+        .title {
+            opacity: 0;
+            transition: 300ms ease-in-out;
+            position: absolute;
+            top: 30px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            width: 100%;
+            padding: 0 10px;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: translateY(-20px);
+        }
+
+        .subtitle {
+            opacity: 0;
+            transition: 300ms ease-in-out 100ms;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            line-height: 1.9;
+            transform: translateY(20px);
+            padding: 0 10px;
+        }
+
+        .highlight-cyan { color: var(--accent-cyan); font-weight: bold; }
+        .highlight-purple { color: var(--accent-purple); font-weight: bold; }
+        .highlight-green { color: var(--accent-green); font-weight: bold; }
+
+        #prompt {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-muted);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+        /* افکت هاور */
+        .tracker:hover ~ .card-3d .title { opacity: 1; transform: translateY(0); }
+        .tracker:hover ~ .card-3d .subtitle { opacity: 1; transform: translateY(0); }
+        .tracker:hover ~ .card-3d #prompt { opacity: 0; }
+        .tracker:hover ~ .card-3d { transition: 300ms; border-color: rgba(139, 92, 246, 0.5); box-shadow: 0 15px 40px rgba(139, 92, 246, 0.2); }
+        
+        .tracker { position: absolute; z-index: 200; width: 20%; height: 20%; }
+        .tracker:hover { cursor: pointer; }
+
+        /* شبکه 25 تایی */
+        .t-1 { top: 0; left: 0; } .t-2 { top: 0; left: 20%; } .t-3 { top: 0; left: 40%; } .t-4 { top: 0; left: 60%; } .t-5 { top: 0; left: 80%; }
+        .t-6 { top: 20%; left: 0; } .t-7 { top: 20%; left: 20%; } .t-8 { top: 20%; left: 40%; } .t-9 { top: 20%; left: 60%; } .t-10 { top: 20%; left: 80%; }
+        .t-11 { top: 40%; left: 0; } .t-12 { top: 40%; left: 20%; } .t-13 { top: 40%; left: 40%; } .t-14 { top: 40%; left: 60%; } .t-15 { top: 40%; left: 80%; }
+        .t-16 { top: 60%; left: 0; } .t-17 { top: 60%; left: 20%; } .t-18 { top: 60%; left: 40%; } .t-19 { top: 60%; left: 60%; } .t-20 { top: 60%; left: 80%; }
+        .t-21 { top: 80%; left: 0; } .t-22 { top: 80%; left: 20%; } .t-23 { top: 80%; left: 40%; } .t-24 { top: 80%; left: 60%; } .t-25 { top: 80%; left: 80%; }
+
+        /* چرخش‌های سه بعدی */
+        .t-1:hover ~ .card-3d { transform: rotateX(15deg) rotateY(-15deg); } .t-2:hover ~ .card-3d { transform: rotateX(15deg) rotateY(-7deg); } .t-3:hover ~ .card-3d { transform: rotateX(15deg) rotateY(0deg); } .t-4:hover ~ .card-3d { transform: rotateX(15deg) rotateY(7deg); } .t-5:hover ~ .card-3d { transform: rotateX(15deg) rotateY(15deg); }
+        .t-6:hover ~ .card-3d { transform: rotateX(7deg) rotateY(-15deg); } .t-7:hover ~ .card-3d { transform: rotateX(7deg) rotateY(-7deg); } .t-8:hover ~ .card-3d { transform: rotateX(7deg) rotateY(0deg); } .t-9:hover ~ .card-3d { transform: rotateX(7deg) rotateY(7deg); } .t-10:hover ~ .card-3d { transform: rotateX(7deg) rotateY(15deg); }
+        .t-11:hover ~ .card-3d { transform: rotateX(0deg) rotateY(-15deg); } .t-12:hover ~ .card-3d { transform: rotateX(0deg) rotateY(-7deg); } .t-13:hover ~ .card-3d { transform: rotateX(0deg) rotateY(0deg); } .t-14:hover ~ .card-3d { transform: rotateX(0deg) rotateY(7deg); } .t-15:hover ~ .card-3d { transform: rotateX(0deg) rotateY(15deg); }
+        .t-16:hover ~ .card-3d { transform: rotateX(-7deg) rotateY(-15deg); } .t-17:hover ~ .card-3d { transform: rotateX(-7deg) rotateY(-7deg); } .t-18:hover ~ .card-3d { transform: rotateX(-7deg) rotateY(0deg); } .t-19:hover ~ .card-3d { transform: rotateX(-7deg) rotateY(7deg); } .t-20:hover ~ .card-3d { transform: rotateX(-7deg) rotateY(15deg); }
+        .t-21:hover ~ .card-3d { transform: rotateX(-15deg) rotateY(-15deg); } .t-22:hover ~ .card-3d { transform: rotateX(-15deg) rotateY(-7deg); } .t-23:hover ~ .card-3d { transform: rotateX(-15deg) rotateY(0deg); } .t-24:hover ~ .card-3d { transform: rotateX(-15deg) rotateY(7deg); } .t-25:hover ~ .card-3d { transform: rotateX(-15deg) rotateY(15deg); }
+
+        /* برای موبایل (لمسی) */
+        @media (hover: none) {
+            .tracker { display: none; }
+            .container { cursor: pointer; }
+            .container:active .title { opacity: 1; transform: translateY(0); }
+            .container:active .subtitle { opacity: 1; transform: translateY(0); }
+            .container:active #prompt { opacity: 0; }
+            .container:active .card-3d { transform: rotateX(10deg) rotateY(0deg); }
+        }
+
+        /* --- بخش مدل‌های تصویری (نمودارها) --- */
+        .visuals-section {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 24px;
+            padding: 40px;
+            margin-top: 60px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .visual-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+        
+        .visual-box h3 { color: var(--accent-cyan); margin-bottom: 30px; font-size: 1.3rem;}
+
+        /* شبیه سازی جداول برای ارتباط N:N */
+        .db-tables {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .db-table {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .db-table-header {
+            background: #1e293b;
+            padding: 10px;
+            font-weight: bold;
+            color: var(--accent-purple);
+            border-bottom: 2px solid #334155;
+        }
+
+        .db-table-row {
+            padding: 8px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .db-table-row.pk { color: var(--accent-green); font-weight: bold; }
+        .db-table-row.fk { color: var(--accent-cyan); font-weight: bold; }
+        
+        .bridge-table { border-color: var(--accent-cyan); box-shadow: 0 0 15px rgba(6, 182, 212, 0.2); }
+
+        .db-arrow { font-size: 2rem; color: var(--text-muted); }
+
+        /* شبیه سازی نمودار ER */
+        .er-diagram {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .er-entity {
+            background: #1e293b;
+            border: 2px solid var(--accent-purple);
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .er-relation {
+            background: #0f172a;
+            border: 2px solid var(--accent-cyan);
+            padding: 15px;
+            transform: rotate(45deg);
+            color: var(--accent-cyan);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            margin: 0 20px;
+        }
+        
+        .er-relation span { transform: rotate(-45deg); display: block; font-size: 0.9rem; }
+
+        .er-line { width: 40px; height: 2px; background: var(--text-muted); }
+
+        /* --- بخش آزمون --- */
+        .quiz-section {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 40px;
+            margin-top: 60px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .quiz-question { margin-bottom: 30px; padding-bottom: 25px; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+        .quiz-question:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .quiz-question h3 { font-size: 1.2rem; margin-bottom: 20px; color: #f1f5f9; }
+
+        .option {
+            display: block; background: rgba(255,255,255,0.03); padding: 15px 20px;
+            border-radius: 12px; margin-bottom: 12px; cursor: pointer; transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.05); font-size: 1.05rem;
+        }
+
+        .option:hover { background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.3); }
+        .option input { margin-left: 15px; accent-color: var(--accent-purple); transform: scale(1.2); }
+
+        .feedback { margin-top: 15px; font-size: 1rem; display: none; padding: 15px; border-radius: 12px; font-weight: bold; }
+        .feedback.correct { display: block; background: rgba(16, 185, 129, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+        .feedback.wrong { display: block; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; }
+
+        /* --- فوتر --- */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: #050810;
+        }
+
+        footer .links { margin-bottom: 25px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+
+        footer .links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.95rem;
+            padding: 8px 15px; border-radius: 8px; background: rgba(255,255,255,0.03); transition: 0.3s;
+        }
+
+        footer .links a:hover { color: var(--accent-cyan); background: rgba(6, 182, 212, 0.1); }
+        footer .author { color: var(--text-main); font-weight: bold; font-size: 1.1rem; letter-spacing: 1px; }
+
+        /* --- ریسپانسیو موبایل --- */
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.6rem; }
+            .section-title { font-size: 1.5rem; }
+            .container { max-width: 100%; height: 400px; }
+            .visuals-section { padding: 20px; }
+            .db-tables { flex-direction: column; }
+            .db-arrow { transform: rotate(90deg); margin: 10px 0; }
+            .er-diagram { flex-direction: column; }
+            .er-relation { transform: rotate(0deg); margin: 10px 0; width: 120px; height: 50px; border-radius: 25px; }
+            .er-relation span { transform: rotate(0deg); }
+            .er-line { width: 2px; height: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>مفاهیم پایگاه داده و مدل رابطه‌ای</h1>
+        <p>خلاصه‌ای کامل از ساختار جداول، روابط، نرمال‌سازی و نمودار ER</p>
+    </header>
+
+    <main>
+        <!-- بخش کارت‌ها -->
+        <h2 class="section-title" id="cards">مفاهیم اصلی (موس را روی کارت‌ها نگه دارید)</h2>
+        <div class="cards-grid">
+            <!-- کارت ۱ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">📋</div><p id="prompt">HOVER ME</p>
+                        <div class="title">ویژگی‌های موجودیت</div>
+                        <div class="subtitle">موجودیت (مثل دانش‌آموز) دارای صفاتی است که به آن‌ها <span class="highlight-cyan">فیلد (Field)</span> می‌گویند. مثل: نام، معدل، تاریخ تولد.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۲ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">🗄️</div><p id="prompt">HOVER ME</p>
+                        <div class="title">مدل رابطه‌ای</div>
+                        <div class="subtitle">داده‌ها در قالب <span class="highlight-purple">جدول (Table)</span> ذخیره می‌شوند. هر سطر یک رکورد (اطلاعات یک شخص) و هر ستون یک فیلد است.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۳ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">🔑</div><p id="prompt">HOVER ME</p>
+                        <div class="title">کلیدها (Keys)</div>
+                        <div class="subtitle"><span class="highlight-cyan">کلید اصلی:</span> یکتاست (مثل کد ملی).<br><span class="highlight-cyan">کلید خارجی:</span> برای اتصال جداول استفاده می‌شود.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۴ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">1️⃣</div><p id="prompt">HOVER ME</p>
+                        <div class="title">ارتباط یک‌به‌یک (1:1)</div>
+                        <div class="subtitle">هر مدرسه فقط یک مدیر دارد.<br>پیاده‌سازی: <span class="highlight-green">ادغام دو جدول</span> در هم.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۵ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">🔗</div><p id="prompt">HOVER ME</p>
+                        <div class="title">ارتباط یک‌به‌چند (1:N)</div>
+                        <div class="subtitle">یک مدرسه چند معلم دارد.<br>پیاده‌سازی: افزودن <span class="highlight-green">کلید خارجی</span> به جدول سمت N.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۶ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">🕸️</div><p id="prompt">HOVER ME</p>
+                        <div class="title">ارتباط چند‌به‌چند (N:N)</div>
+                        <div class="subtitle">دانش‌آموز و درس.<br>پیاده‌سازی: ساخت یک <span class="highlight-green">جدول جدید واسط</span> شامل کلیدهای دو طرف.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۷ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">⚙️</div><p id="prompt">HOVER ME</p>
+                        <div class="title">تاثیر بر دیتابیس</div>
+                        <div class="subtitle">ماهیت ارتباط تعیین می‌کند که کلید خارجی کجا قرار گیرد یا آیا نیاز به ساخت جدول جدید داریم یا خیر.</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۸ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">🧹</div><p id="prompt">HOVER ME</p>
+                        <div class="title">نرمال‌سازی (Normalization)</div>
+                        <div class="subtitle">فرآیند سازماندهی داده‌ها برای <span class="highlight-purple">کاهش تکرار</span> و جلوگیری از خطاهای آپدیت (مثل تکرار اطلاعات معلم در جدول درس).</div>
+                    </div>
+                </div>
+            </div>
+            <!-- کارت ۹ -->
+            <div class="container">
+                <div class="tracker t-1"></div><div class="tracker t-2"></div><div class="tracker t-3"></div><div class="tracker t-4"></div><div class="tracker t-5"></div><div class="tracker t-6"></div><div class="tracker t-7"></div><div class="tracker t-8"></div><div class="tracker t-9"></div><div class="tracker t-10"></div><div class="tracker t-11"></div><div class="tracker t-12"></div><div class="tracker t-13"></div><div class="tracker t-14"></div><div class="tracker t-15"></div><div class="tracker t-16"></div><div class="tracker t-17"></div><div class="tracker t-18"></div><div class="tracker t-19"></div><div class="tracker t-20"></div><div class="tracker t-21"></div><div class="tracker t-22"></div><div class="tracker t-23"></div><div class="tracker t-24"></div><div class="tracker t-25"></div>
+                <div class="card-3d">
+                    <div class="card-content">
+                        <div class="card-icon">📊</div><p id="prompt">HOVER ME</p>
+                        <div class="title">نمودار ER</div>
+                        <div class="subtitle">نقشه‌ای گرافیکی از موجودیت‌ها (مستطیل‌ها) و ارتباطات بین آن‌ها (لوزی‌ها) برای طراحی بهتر بانک اطلاعاتی.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- بخش مدل‌های تصویری (نمودارها) -->
+        <h2 class="section-title" id="visuals">مدل‌های تصویری و نمودار ER</h2>
+        <div class="visuals-section">
+            
+            <!-- مدل ارتباط N:N -->
+            <div class="visual-box">
+                <h3>پیاده‌سازی ارتباط چند‌به‌چند (N:N) در دیتابیس</h3>
+                <div class="db-tables">
+                    <div class="db-table">
+                        <div class="db-table-header">دانش‌آموز (Student)</div>
+                        <div class="db-table-row pk">id (کلید اصلی)</div>
+                        <div class="db-table-row">name</div>
+                        <div class="db-table-row">family</div>
+                    </div>
+                    <div class="db-arrow">⬅️</div>
+                    <div class="db-table bridge-table">
+                        <div class="db-table-header">ثبت‌نام (Enrollment)</div>
+                        <div class="db-table-row fk">student_id (کلید خارجی)</div>
+                        <div class="db-table-row fk">course_id (کلید خارجی)</div>
+                    </div>
+                    <div class="db-arrow">➡️</div>
+                    <div class="db-table">
+                        <div class="db-table-header">درس (Course)</div>
+                        <div class="db-table-row pk">id (کلید اصلی)</div>
+                        <div class="db-table-row">title</div>
+                        <div class="db-table-row">units</div>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; color: var(--text-muted); font-size: 0.95rem; text-align: center;">
+                    برای ارتباط چند‌به‌چند، یک جدول واسط (Enrollment) ساخته می‌شود که کلیدهای اصلی دو جدول دیگر را به عنوان کلید خارجی در خود جای می‌دهد.
+                </p>
+            </div>
+
+            <!-- نمودار ER -->
+            <div class="visual-box" style="margin-bottom: 0;">
+                <h3>نمایش نمادین نمودار ER (موجودیت - ارتباط)</h3>
+                <div class="er-diagram">
+                    <div class="er-entity">دانش‌آموز</div>
+                    <div class="er-line"></div>
+                    <div class="er-relation"><span>انتخاب واحد</span></div>
+                    <div class="er-line"></div>
+                    <div class="er-entity">درس</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- بخش آزمون -->
+        <h2 class="section-title" id="quiz">آزمون تعاملی</h2>
+        <section class="quiz-section">
+            <div class="quiz-question" data-correct="b">
+                <h3>۱. کدام گزینه درباره «کلید خارجی» صحیح است؟</h3>
+                <label class="option"><input type="radio" name="q1" value="a"> الف) همیشه باید در جدول اول قرار بگیرد.</label>
+                <label class="option"><input type="radio" name="q1" value="b"> ب) برای ایجاد ارتباط بین دو جدول استفاده می‌شود.</label>
+                <label class="option"><input type="radio" name="q1" value="c"> ج) هیچ‌وقت نمی‌تواند تکراری باشد.</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="quiz-question" data-correct="c">
+                <h3>۲. در ارتباط «چند‌به‌چند» (مثل دانش‌آموز و درس)، چگونه در دیتابیس پیاده‌سازی می‌شود؟</h3>
+                <label class="option"><input type="radio" name="q2" value="a"> الف) با اضافه کردن کلید اصلی به جدول درس.</label>
+                <label class="option"><input type="radio" name="q2" value="b"> ب) با ادغام کردن جدول دانش‌آموز و درس.</label>
+                <label class="option"><input type="radio" name="q2" value="c"> ج) با ساخت یک جدول جدید که شامل کلیدهای هر دو طرف است.</label>
+                <div class="feedback"></div>
+            </div>
+
+            <div class="quiz-question" data-correct="a">
+                <h3>۳. هدف اصلی «نرمال‌سازی» در بانک اطلاعاتی چیست؟</h3>
+                <label class="option"><input type="radio" name="q3" value="a"> الف) کاهش تکرار داده‌ها و جلوگیری از ناهنجاری‌ها.</label>
+                <label class="option"><input type="radio" name="q3" value="b"> ب) اضافه کردن عکس به جداول.</label>
+                <label class="option"><input type="radio" name="q3" value="c"> ج) حذف کلیدهای اصلی برای سریع‌تر شدن سایت.</label>
+                <div class="feedback"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="links">
+            <a href="#cards">مفاهیم</a>
+            <a href="#visuals">نمودارها</a>
+            <a href="#quiz">آزمون</a>
+            <!-- آدرس گیت هاب شما اینجا قرار گرفت -->
+            <a href="https://github.com/safary-abc-dev" target="_blank">گیت‌هاب من</a>
+        </div>
+        <p class="author">ساخته شده توسط ابوالفضل صفری</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const questions = document.querySelectorAll('.quiz-question');
+            questions.forEach(q => {
+                const options = q.querySelectorAll('input[type="radio"]');
+                const feedback = q.querySelector('.feedback');
+                const correctAnswer = q.getAttribute('data-correct');
+                options.forEach(opt => {
+                    opt.addEventListener('change', () => {
+                        if (opt.value === correctAnswer) {
+                            feedback.textContent = '✅ آفرین! پاسخ شما کاملاً صحیح است.';
+                            feedback.className = 'feedback correct';
+                        } else {
+                            feedback.textContent = '❌ متأسفانه پاسخ درست نیست. دوباره روی کارت‌ها دقت کنید.';
+                            feedback.className = 'feedback wrong';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
